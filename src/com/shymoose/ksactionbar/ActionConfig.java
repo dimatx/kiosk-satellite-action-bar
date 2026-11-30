@@ -30,12 +30,14 @@ final class ActionConfig {
     final int autoCollapse;
     final boolean makeRoom;
     final List<String> hideOn;
+    /** Kiosk screens, as navigation.view names them, where the bar stays hidden. */
+    final java.util.Set<String> hideScreens;
     final List<ActionItem> items;
     /** One line per row that could not be used. */
     final List<String> problems;
 
     private ActionConfig(Edge edge, boolean labels, float scale, float opacity, Collapse collapse, int autoCollapse,
-                         boolean makeRoom, List<String> hideOn, List<ActionItem> items, List<String> problems) {
+                         boolean makeRoom, List<String> hideOn, java.util.Set<String> hideScreens, List<ActionItem> items, List<String> problems) {
         this.edge = edge;
         this.vertical = edge == Edge.LEFT || edge == Edge.RIGHT;
         this.labels = labels;
@@ -45,6 +47,7 @@ final class ActionConfig {
         this.autoCollapse = autoCollapse;
         this.makeRoom = makeRoom;
         this.hideOn = Collections.unmodifiableList(hideOn);
+        this.hideScreens = Collections.unmodifiableSet(hideScreens);
         this.items = Collections.unmodifiableList(items);
         this.problems = Collections.unmodifiableList(problems);
     }
@@ -82,7 +85,22 @@ final class ActionConfig {
             }
         }
         boolean makeRoom = !Boolean.FALSE.equals(settings.get("makeRoom"));
-        return new ActionConfig(edge, labels, scale, opacity, collapse, autoCollapse, makeRoom, hideOn, items, problems);
+        java.util.Set<String> hideScreens = new java.util.HashSet<>();
+        for (int i = 0; i < SCREEN_SETTINGS.length; i += 2) {
+            if (Boolean.TRUE.equals(settings.get(SCREEN_SETTINGS[i]))) hideScreens.add(SCREEN_SETTINGS[i + 1]);
+        }
+        return new ActionConfig(edge, labels, scale, opacity, collapse, autoCollapse, makeRoom, hideOn, hideScreens, items, problems);
+    }
+
+    /** Each Hide the bar on switch and the navigation.view name it stands for. */
+    static final String[] SCREEN_SETTINGS = {
+        "hideCameraViews", "camera", "hideCalendar", "calendar", "hideMusicLibrary", "music_library", "hideAlarms", "alarms",
+        "hideAppLauncher", "app_launcher", "hideCallKiosk", "intercom", "hideNowPlaying", "now_playing",
+        "hideOverlayPages", "overlay_page"};
+
+    /** Whether the bar stays hidden while {@code view} is the screen on top. Null is unknown and never hides. */
+    boolean hidesScreen(String view) {
+        return view != null && hideScreens.contains(view);
     }
 
     /** Whether the bar belongs on {@code path}. It shows everywhere except the Hide the bar on pages. */

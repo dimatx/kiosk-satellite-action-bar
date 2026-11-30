@@ -27,17 +27,18 @@ public final class ControllerTest {
         staysOptimisticWhileConnecting();
         fillsLabels();
         autoHideAndPages();
+        hideOnScreens();
         olderKioskSatellite();
         System.out.println("ControllerTest: " + checks + " checks passed");
     }
 
     private static void followsEntities() {
         Fixture f = new Fixture(items("light.kitchen", "cover.shade", "light.kitchen"));
-        check(f.host.subscribed.equals(set("browser.state", "ha.entity.light.kitchen", "ha.entity.cover.shade")), "follows each entity once");
+        check(f.host.subscribed.equals(set("browser.state", "navigation.view", "ha.entity.light.kitchen", "ha.entity.cover.shade")), "follows each entity once");
         check(f.host.barShows == 1, "bar shown once");
         f.plugin.configure(settings(items("cover.shade", "lock.front")));
         f.clock.flush();
-        check(f.host.subscribed.equals(set("browser.state", "ha.entity.cover.shade", "ha.entity.lock.front")), "configure follows the new set only");
+        check(f.host.subscribed.equals(set("browser.state", "navigation.view", "ha.entity.cover.shade", "ha.entity.lock.front")), "configure follows the new set only");
         check(f.host.unsubscribed.contains("ha.entity.light.kitchen"), "dropped entity unsubscribed");
         f.plugin.onEvent("ks.ha.entity.light.kitchen", state("on", "t1", null));
         f.clock.flush();
@@ -243,6 +244,30 @@ public final class ControllerTest {
         f.plugin.stop();
         f.clock.advance(60_000);
         check(f.clock.tasks.isEmpty(), "stop leaves no scheduled work");
+    }
+
+    private static void hideOnScreens() {
+        Map<String, Object> s = settings(items("light.kitchen"));
+        s.put("hideCameraViews", true);
+        Fixture f = new Fixture(s);
+        f.clock.flush();
+        int hides = f.host.hides;
+        f.plugin.onEvent("ks.navigation.view", map("view", "calendar"));
+        f.clock.flush();
+        check(f.host.hides == hides, "a screen that is not chosen leaves the bar");
+        f.plugin.onEvent("ks.navigation.view", map("view", "camera"));
+        f.clock.flush();
+        check(f.host.hides == hides + 1, "a chosen screen hides the bar");
+        check(f.host.status.contains("Hide the bar on"), "status explains why");
+        int shows = f.host.barShows;
+        f.plugin.onEvent("ks.navigation.view", map("view", "dashboard"));
+        f.clock.flush();
+        check(f.host.barShows == shows + 1, "the bar returns with the dashboard");
+
+        Fixture g = new Fixture(s);
+        g.host.reply("getNavigationView", true, map("view", "camera"));
+        g.clock.flush();
+        check(g.host.hides == 1, "the screen on top at startup counts");
     }
 
     private static void olderKioskSatellite() {

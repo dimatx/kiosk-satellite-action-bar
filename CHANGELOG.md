@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- **Added** **Hide the bar on screens**: switches that hide the bar while a camera view, the Calendar, Music Library, alarm list, app launcher, Call a kiosk, Now Playing or another page over the dashboard is open. Since 0.5.0 the bar stays over every screen, and this lets you keep it off screens it covers. Needs Kiosk Satellite 2026.11.14 or newer.
+
 ## 0.5.0
 
 - **Changed** the bar and its menus now stay over every page, not just the dashboard: the Calendar, the Music Library, alarms, timers, camera views and other plugins' screens. The screensaver still hides it. Needs Kiosk Satellite 2026.11.14 or newer; older releases behave as before.

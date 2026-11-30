@@ -75,6 +75,9 @@ public final class ActionBarPlugin implements KioskPlugin {
     /** The latest settings, kept so filled-in labels and icons can be saved with everything else. */
     private volatile Map<String, Object> settings = Collections.emptyMap();
     private volatile String path;
+    /** The kiosk screen on top, as navigation.view names it, or null when unknown or on an older Kiosk Satellite. */
+    private volatile String screenView;
+    private int screenRevision;
     private volatile boolean userHidden;
     private volatile boolean collapsed;
     private final Map<String, EntityState> states = new ConcurrentHashMap<>();
@@ -124,6 +127,8 @@ public final class ActionBarPlugin implements KioskPlugin {
     public synchronized void start(PluginHost host, Map<String, Object> settings) {
         // KS may reuse this object for a new session. Nothing from the old one applies.
         path = null;
+        screenView = null;
+        screenRevision++;
         userHidden = false;
         readRevision++;
         states.clear();
@@ -139,7 +144,14 @@ public final class ActionBarPlugin implements KioskPlugin {
         } catch (RuntimeException unsupported) {
             issue(host, "browser", "Could not follow page changes, so Hide the bar on cannot work: " + unsupported.getMessage());
         }
+        // Hide the bar on screens needs 2026.11.14. Older releases lack the event and the bar never hides there.
+        try {
+            host.subscribe("navigation.view");
+        } catch (RuntimeException | LinkageError unsupported) {
+            // Nothing to follow.
+        }
         readDashboard();
+        readScreen();
     }
 
     @Override
@@ -177,7 +189,10 @@ public final class ActionBarPlugin implements KioskPlugin {
 
     @Override
     public synchronized void onEvent(String event, Map<String, Object> payload) {
-        if ("ks.browser.state".equals(event)) {
+        if ("ks.navigation.view".equals(event)) {
+            screenRevision++;
+            setScreen(payload);
+        } else if ("ks.browser.state".equals(event)) {
             readDashboard();
         } else if (event != null && event.startsWith("ks.ha.entity.")) {
             String entity = event.substring("ks.ha.entity.".length());
@@ -208,6 +223,7 @@ public final class ActionBarPlugin implements KioskPlugin {
         // KS revokes the host, its subscriptions and the overlay before calling stop.
         host = null;
         readRevision++;
+        screenRevision++;
         subscribed.clear();
         pending.clear();
         root.set(null);
@@ -233,6 +249,33 @@ public final class ActionBarPlugin implements KioskPlugin {
             } catch (RuntimeException error) {
                 issue(current, "follow:" + entity, "Could not follow " + entity + ": " + error.getMessage());
             }
+        }
+    }
+
+    /** The screen on top changed. */
+    private void setScreen(Map<?, ?> state) {
+        String next = state == null ? null : text(state.get("view"));
+        if (Objects.equals(next, screenView)) return;
+        screenView = next;
+        main.post(this::closeMenu);
+        sync();
+        report();
+    }
+
+    /** Reads the screen on top when the plugin starts. */
+    private void readScreen() {
+        PluginHost current = host;
+        if (current == null) return;
+        final int revision = ++screenRevision;
+        try {
+            current.executeCommand("getNavigationView", Collections.<String, Object>emptyMap(), (ok, data, error) -> {
+                synchronized (ActionBarPlugin.this) {
+                    if (host != current || revision != screenRevision) return;
+                    if (ok && data instanceof Map) setScreen((Map<?, ?>) data);
+                }
+            });
+        } catch (RuntimeException error) {
+            // An older Kiosk Satellite has no such read.
         }
     }
 
@@ -456,7 +499,7 @@ public final class ActionBarPlugin implements KioskPlugin {
         PluginHost current = host;
         if (current == null) return;
         ActionConfig cfg = config;
-        boolean visible = !userHidden && cfg.visibleAt(path);
+        boolean visible = !userHidden && cfg.visibleAt(path) && !cfg.hidesScreen(screenView);
         try {
             if (!visible) {
                 closeMenu();
@@ -492,7 +535,7 @@ public final class ActionBarPlugin implements KioskPlugin {
     private void scheduleAutoCollapse() {
         main.removeCallbacks(autoCollapse);
         ActionConfig cfg = config;
-        if (shown && host != null && !userHidden && cfg.visibleAt(path) && openMenu < 0
+        if (shown && host != null && !userHidden && cfg.visibleAt(path) && !cfg.hidesScreen(screenView) && openMenu < 0
                 && !collapsed && cfg.collapse != ActionConfig.Collapse.OFF && cfg.autoCollapse > 0) {
             main.postDelayed(autoCollapse, cfg.autoCollapse * 1000L);
         }
@@ -605,6 +648,7 @@ public final class ActionBarPlugin implements KioskPlugin {
         if (cfg.items.isEmpty()) text.append("Add an item to show the bar.");
         else if (userHidden) text.append("Hidden by the Hide action bar action. Run Show action bar to bring it back.");
         else if (!cfg.visibleAt(path)) text.append("Hidden on this page, which is listed under Hide the bar on.");
+        else if (cfg.hidesScreen(screenView)) text.append("Hidden on this screen, which is chosen under Hide the bar on.");
         String message = text.toString().trim();
         if (message.length() > 1000) message = message.substring(0, 1000);
         if (message.equals(lastStatus) && error == lastStatusError) return;
