@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ks-action-bar",
   "name": "Action bar",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "apiVersion": 1,
   "minAppVersion": "2026.10.25",
   "minAndroidSdk": 26,
@@ -151,6 +151,24 @@
       "default": true,
       "group": "Behavior",
       "description": "End the dashboard beside the bar instead of under it."
+    },
+    {
+      "key": "showMode",
+      "type": "select",
+      "title": "Show the bar",
+      "default": "Everywhere",
+      "options": ["Everywhere", "Only over camera views"],
+      "group": "Behavior",
+      "description": "Only over camera views ignores Hide the bar on. Needs Kiosk Satellite 2026.11.14."
+    },
+    {
+      "key": "cameraView",
+      "type": "cameraView",
+      "title": "Only this camera view",
+      "default": "",
+      "group": "Behavior",
+      "visibleWhen": { "key": "showMode", "equals": "Only over camera views" },
+      "description": "Leave empty to show over every camera view."
     },
     {
       "key": "hideOn",

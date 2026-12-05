@@ -28,6 +28,7 @@ public final class ControllerTest {
         fillsLabels();
         autoHideAndPages();
         hideOnScreens();
+        cameraOnly();
         olderKioskSatellite();
         System.out.println("ControllerTest: " + checks + " checks passed");
     }
@@ -268,6 +269,36 @@ public final class ControllerTest {
         g.host.reply("getNavigationView", true, map("view", "camera"));
         g.clock.flush();
         check(g.host.hides == 1, "the screen on top at startup counts");
+    }
+
+    private static void cameraOnly() {
+        Map<String, Object> s = settings(items("lock.front"));
+        s.put("showMode", "Only over camera views");
+        s.put("cameraView", "front");
+        Fixture f = new Fixture(s);
+        f.clock.flush();
+        check(f.host.barShows == 0, "a camera-only bar starts hidden");
+        Map<String, Object> other = new HashMap<>(); other.put("view", "camera"); other.put("id", "back");
+        f.plugin.onEvent("ks.navigation.view", other);
+        f.clock.flush();
+        check(f.host.barShows == 0, "another camera view does not show it");
+        Map<String, Object> front = new HashMap<>(); front.put("view", "camera"); front.put("id", "front");
+        f.plugin.onEvent("ks.navigation.view", front);
+        f.clock.flush();
+        check(f.host.barShows == 1, "the chosen camera view shows it");
+        f.plugin.onEvent("ks.navigation.view", map("view", "dashboard"));
+        f.clock.flush();
+        check(f.host.hides == 1, "it hides again on the dashboard");
+
+        s.put("cameraView", "");
+        Fixture g = new Fixture(s);
+        g.plugin.onEvent("ks.navigation.view", other);
+        g.clock.flush();
+        check(g.host.barShows == 1, "no chosen view shows it over any camera view");
+
+        Fixture h = new Fixture(items("lock.front"));
+        h.clock.flush();
+        check(h.host.barShows == 1, "the default still shows the bar everywhere");
     }
 
     private static void olderKioskSatellite() {

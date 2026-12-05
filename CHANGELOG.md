@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- **Added** **Show the bar**: **Everywhere** as before, or **Only over camera views**, for door controls over a doorbell camera. **Only this camera view** limits it to one view. Thanks to ulilaun for the request and a working fork. Needs Kiosk Satellite 2026.11.14 for the camera-only choice; nothing changes for existing setups.
+
 ## 0.6.0
 
 - **Added** **Hide the bar on screens**: switches that hide the bar while a camera view, the Calendar, Music Library, alarm list, app launcher, Call a kiosk, Now Playing or another page over the dashboard is open. Since 0.5.0 the bar stays over every screen, and this lets you keep it off screens it covers. Needs Kiosk Satellite 2026.11.14 or newer.
