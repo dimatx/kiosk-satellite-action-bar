@@ -9,10 +9,6 @@
 | <img src="docs/images/bottom.png" alt="The action bar along the bottom" width="260"> | <img src="docs/images/menu-cover.png" alt="The menu for a shade, with Open, Stop and Close and a position slider" width="150"> <img src="docs/images/menu-lock.png" alt="The menu for a lock, with Lock and Unlock" width="100"> | <img src="docs/images/tab.png" alt="The bar hidden behind a tab" width="260"> |
 | A bar along the top or bottom | A tap opens a menu beside the button | Swipe it away behind a small tab |
 
-A companion to [Navigation bar for Kiosk Satellite](https://github.com/dimatx/kiosk-satellite-navbar): the navigation bar moves between pages, the action bar acts in place.
-
-For passive updates, add [Live notifications](https://github.com/dimatx/kiosk-satellite-live-notifications) as an optional companion. It rotates through entity-status notifications one at a time, keeping appliance progress or a vehicle's ETA visible on your dashboard or screensaver.
-
 ## Why use it
 
 - **One tap, from anywhere.** Lights, switches, fans, shades, scripts, scenes, buttons and media players respond to a single tap, on every page. With Kiosk Satellite 2026.11.14 or newer the bar also stays over the Calendar, the Music Library, camera views and other plugins' screens.
@@ -150,6 +146,13 @@ The ZIP lands in `dist/`. Install it with **Plugin Manager > Developer Tools > I
 ## Privacy
 
 Action bar talks only to your own Home Assistant, and only through Kiosk Satellite's connection. It reads the state of the entities you add and, when you tap, calls the matching service on that entity, such as `homeassistant.toggle` or `lock.unlock`. It never sees a Home Assistant token and sends nothing anywhere else.
+
+## More Kiosk Satellite plugins
+
+- [Navigation bar](https://github.com/dimatx/kiosk-satellite-navbar) — navigation for pages, menus and camera views.
+- [Live notifications](https://github.com/dimatx/kiosk-satellite-live-notifications) — rotating entity updates on dashboards and screensavers.
+- [Door card](https://github.com/dimatx/kiosk-satellite-door-card) — door and lock status at a glance.
+- [Leak card](https://github.com/dimatx/ks-leak-card) — leak and battery status at a glance.
 
 ## Credits
 
