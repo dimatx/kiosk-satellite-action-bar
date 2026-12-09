@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+- **Added** **Popups and dialogs** under **Hide the bar on**, on by default: the bar hides while a native dashboard popup or more info dialog is open, and returns when it closes. Needs Kiosk Satellite 2026.12.8.
+
 ## 0.7.0
 
 - **Added** **Show the bar**: **Everywhere** as before, or **Only over camera views**, for door controls over a doorbell camera. **Only this camera view** limits it to one view. Thanks to ulilaun for the request and a working fork. Needs Kiosk Satellite 2026.11.14 for the camera-only choice; nothing changes for existing setups.

@@ -103,6 +103,7 @@ A call is sent once and never retried, because a call that timed out may still h
 | Hide the bar on | Pages where the bar stays hidden, picked from your dashboards and Home Assistant's own pages. A bare page such as `energy` also covers its sub-pages |
 | Show the bar | Everywhere (default) or Only over camera views | Only over camera views shows the bar over camera views alone, such as door controls over a doorbell camera, and ignores Hide the bar on. **Only this camera view** limits it to one view. Needs Kiosk Satellite 2026.11.14 |
 | Hide the bar on screens | Switches for camera views, the Calendar, Music Library, alarm list, app launcher, Call a kiosk, Now Playing and other pages over the dashboard | Hides the bar while that kiosk screen is open, so it does not cover the screen's own controls. Needs Kiosk Satellite 2026.11.14 or newer |
+| Popups and dialogs | On by default | Hides the bar while a native dashboard popup or more info dialog is open. Needs Kiosk Satellite 2026.12.8 |
 
 </details>
 

@@ -28,6 +28,7 @@ public final class ControllerTest {
         fillsLabels();
         autoHideAndPages();
         hideOnScreens();
+        hideOverPopups();
         cameraOnly();
         olderKioskSatellite();
         System.out.println("ControllerTest: " + checks + " checks passed");
@@ -269,6 +270,27 @@ public final class ControllerTest {
         g.host.reply("getNavigationView", true, map("view", "camera"));
         g.clock.flush();
         check(g.host.hides == 1, "the screen on top at startup counts");
+    }
+
+    private static void hideOverPopups() {
+        Fixture f = new Fixture(items("light.kitchen"));
+        f.clock.flush();
+        int hides = f.host.hides;
+        Map<String, Object> dialog = map("view", "dashboard");
+        dialog.put("dialog", "more_info");
+        f.plugin.onEvent("ks.navigation.view", dialog);
+        f.clock.flush();
+        check(f.host.hides == hides + 1, "a dialog hides the bar");
+        int shows = f.host.barShows;
+        f.plugin.onEvent("ks.navigation.view", map("view", "dashboard"));
+        f.clock.flush();
+        check(f.host.barShows == shows + 1, "the bar returns when the dialog closes");
+        Map<String, Object> s = settings(items("light.kitchen"));
+        s.put("hideDialogs", false);
+        Fixture g = new Fixture(s);
+        g.plugin.onEvent("ks.navigation.view", dialog);
+        g.clock.flush();
+        check(g.host.hides == 0, "the switch can keep the bar over dialogs");
     }
 
     private static void cameraOnly() {

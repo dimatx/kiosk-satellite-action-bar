@@ -79,6 +79,8 @@ public final class ActionBarPlugin implements KioskPlugin {
     private volatile String screenView;
     /** The camera view's ID while one is on top. */
     private volatile String screenId;
+    /** A native dashboard's popup or more info dialog on top, or null. */
+    private volatile String screenDialog;
     private int screenRevision;
     private volatile boolean userHidden;
     private volatile boolean collapsed;
@@ -131,6 +133,7 @@ public final class ActionBarPlugin implements KioskPlugin {
         path = null;
         screenView = null;
         screenId = null;
+        screenDialog = null;
         screenRevision++;
         userHidden = false;
         readRevision++;
@@ -255,13 +258,20 @@ public final class ActionBarPlugin implements KioskPlugin {
         }
     }
 
+    /** Whether the bar belongs on the screen on top, with any popup or more info dialog counted. */
+    private boolean shownNow(ActionConfig cfg) {
+        return cfg.shownOn(path, screenView, screenId) && !(cfg.hideDialogs && screenDialog != null);
+    }
+
     /** The screen on top changed. */
     private void setScreen(Map<?, ?> state) {
         String next = state == null ? null : text(state.get("view"));
         String nextId = state == null ? null : text(state.get("id"));
-        if (Objects.equals(next, screenView) && Objects.equals(nextId, screenId)) return;
+        String nextDialog = state == null ? null : text(state.get("dialog"));
+        if (Objects.equals(next, screenView) && Objects.equals(nextId, screenId) && Objects.equals(nextDialog, screenDialog)) return;
         screenView = next;
         screenId = nextId;
+        screenDialog = nextDialog;
         main.post(this::closeMenu);
         sync();
         report();
@@ -504,7 +514,7 @@ public final class ActionBarPlugin implements KioskPlugin {
         PluginHost current = host;
         if (current == null) return;
         ActionConfig cfg = config;
-        boolean visible = !userHidden && cfg.shownOn(path, screenView, screenId);
+        boolean visible = !userHidden && shownNow(cfg);
         try {
             if (!visible) {
                 closeMenu();
@@ -540,7 +550,7 @@ public final class ActionBarPlugin implements KioskPlugin {
     private void scheduleAutoCollapse() {
         main.removeCallbacks(autoCollapse);
         ActionConfig cfg = config;
-        if (shown && host != null && !userHidden && cfg.shownOn(path, screenView, screenId) && openMenu < 0
+        if (shown && host != null && !userHidden && shownNow(cfg) && openMenu < 0
                 && !collapsed && cfg.collapse != ActionConfig.Collapse.OFF && cfg.autoCollapse > 0) {
             main.postDelayed(autoCollapse, cfg.autoCollapse * 1000L);
         }
@@ -653,9 +663,10 @@ public final class ActionBarPlugin implements KioskPlugin {
         if (cfg.items.isEmpty()) text.append("Add an item to show the bar.");
         else if (userHidden) text.append("Hidden by the Hide action bar action. Run Show action bar to bring it back.");
         else if (cfg.cameraOnly) {
-            if (!cfg.shownOn(path, screenView, screenId)) text.append(screenView == null ? "Shows only over camera views, which needs Kiosk Satellite 2026.11.14." : "Shows only over camera views.");
+            if (!shownNow(cfg)) text.append(screenView == null ? "Shows only over camera views, which needs Kiosk Satellite 2026.11.14." : "Shows only over camera views.");
         }
         else if (!cfg.visibleAt(path)) text.append("Hidden on this page, which is listed under Hide the bar on.");
+        else if (cfg.hideDialogs && screenDialog != null) text.append("Hidden while a popup is open.");
         else if (cfg.hidesScreen(screenView)) text.append("Hidden on this screen, which is chosen under Hide the bar on.");
         String message = text.toString().trim();
         if (message.length() > 1000) message = message.substring(0, 1000);

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ks-action-bar",
   "name": "Action bar",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "apiVersion": 1,
   "minAppVersion": "2026.10.25",
   "minAndroidSdk": 26,
@@ -254,6 +254,14 @@
       "default": false,
       "group": "Hide the bar on",
       "description": "Hide the bar while overlay pages over the dashboard is open. Needs Kiosk Satellite 2026.11.14."
+    },
+    {
+      "key": "hideDialogs",
+      "type": "boolean",
+      "title": "Popups and dialogs",
+      "default": true,
+      "group": "Hide the bar on",
+      "description": "Hide the bar over a native dashboard popup or more info dialog. Needs Kiosk Satellite 2026.12.8."
     }
   ],
   "commands": [
