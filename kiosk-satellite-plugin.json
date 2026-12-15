@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "ks-action-bar",
   "name": "Action bar",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "apiVersion": 1,
   "minAppVersion": "2026.10.25",
   "minAndroidSdk": 26,
   "entryClass": "com.shymoose.ksactionbar.ActionBarPlugin",
-  "description": "A bar of Home Assistant controls: tap to switch lights, open shades or lock doors.",
+  "description": "One-tap Home Assistant controls for lights, shades and locks.",
   "author": "dimatx",
   "license": "Apache-2.0",
   "icon": "icon.png",
@@ -23,7 +23,7 @@
       "title": "Position",
       "default": "Right",
       "group": "Appearance",
-      "description": "The edge of the screen the bar sits on.",
+      "description": "Screen edge for the bar.",
       "options": [
         "Right",
         "Left",
@@ -37,7 +37,7 @@
       "title": "Labels",
       "default": "Always",
       "group": "Appearance",
-      "description": "Whether names show under the icons.",
+      "description": "Show names under icons.",
       "options": [
         "Always",
         "Never"
@@ -49,7 +49,7 @@
       "title": "Size",
       "default": "100%",
       "group": "Appearance",
-      "description": "The size of the bar.",
+      "description": "Bar size.",
       "options": [
         "80%",
         "90%",
@@ -121,7 +121,7 @@
       "title": "Swipe to hide",
       "default": "Start visible",
       "group": "Behavior",
-      "description": "Swipe the bar toward its edge to hide it behind a small tab.",
+      "description": "Swipe toward the edge to hide the bar behind a tab.",
       "options": [
         "Start visible",
         "Start hidden",
@@ -134,7 +134,7 @@
       "title": "Hide after",
       "default": 0,
       "group": "Behavior",
-      "description": "How long the bar stays visible without a tap. 0 keeps it visible.",
+      "description": "Seconds without a tap before hiding. 0 keeps it visible.",
       "min": 0,
       "max": 300,
       "step": 5,
@@ -150,7 +150,7 @@
       "title": "Keep the dashboard clear",
       "default": true,
       "group": "Behavior",
-      "description": "End the dashboard beside the bar instead of under it."
+      "description": "Dashboard ends beside the bar, not under it."
     },
     {
       "key": "showMode",
