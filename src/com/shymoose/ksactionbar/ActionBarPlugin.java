@@ -81,6 +81,8 @@ public final class ActionBarPlugin implements KioskPlugin {
     private volatile String screenId;
     /** A native dashboard's popup or more info dialog on top, or null. */
     private volatile String screenDialog;
+    /** How Now Playing is drawn while it is the screen on top, or null. */
+    private volatile NowPlaying nowPlaying;
     private int screenRevision;
     private volatile boolean userHidden;
     private volatile boolean collapsed;
@@ -134,6 +136,7 @@ public final class ActionBarPlugin implements KioskPlugin {
         screenView = null;
         screenId = null;
         screenDialog = null;
+        nowPlaying = null;
         screenRevision++;
         userHidden = false;
         readRevision++;
@@ -260,7 +263,10 @@ public final class ActionBarPlugin implements KioskPlugin {
 
     /** Whether the bar belongs on the screen on top, with any popup or more info dialog counted. */
     private boolean shownNow(ActionConfig cfg) {
-        return cfg.shownOn(path, screenView, screenId) && !(cfg.hideDialogs && screenDialog != null);
+        NowPlaying playing = nowPlaying;
+        return cfg.shownOn(path, screenView, screenId) && !(cfg.hideDialogs && screenDialog != null)
+            // Over Now Playing the bar steps aside while it would cover its controls, lyrics or queue.
+            && !(playing != null && playing.covers(cfg.edge.name()));
     }
 
     /** The screen on top changed. */
@@ -268,10 +274,13 @@ public final class ActionBarPlugin implements KioskPlugin {
         String next = state == null ? null : text(state.get("view"));
         String nextId = state == null ? null : text(state.get("id"));
         String nextDialog = state == null ? null : text(state.get("dialog"));
-        if (Objects.equals(next, screenView) && Objects.equals(nextId, screenId) && Objects.equals(nextDialog, screenDialog)) return;
+        NowPlaying nextPlaying = NowPlaying.from(state);
+        if (Objects.equals(next, screenView) && Objects.equals(nextId, screenId) && Objects.equals(nextDialog, screenDialog)
+            && Objects.equals(nextPlaying, nowPlaying)) return;
         screenView = next;
         screenId = nextId;
         screenDialog = nextDialog;
+        nowPlaying = nextPlaying;
         main.post(this::closeMenu);
         sync();
         report();
@@ -668,6 +677,7 @@ public final class ActionBarPlugin implements KioskPlugin {
         else if (!cfg.visibleAt(path)) text.append("Hidden on this page, which is listed under Hide the bar on.");
         else if (cfg.hideDialogs && screenDialog != null) text.append("Hidden while a popup is open.");
         else if (cfg.hidesScreen(screenView)) text.append("Hidden on this screen, which is chosen under Hide the bar on.");
+        else if (nowPlaying != null && nowPlaying.covers(cfg.edge.name())) text.append("Stepped aside so it does not cover Now Playing.");
         String message = text.toString().trim();
         if (message.length() > 1000) message = message.substring(0, 1000);
         if (message.equals(lastStatus) && error == lastStatusError) return;

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+
+- **Changed** Over Now Playing, with **Now Playing** under **Hide the bar on** off, the bar now steps aside only while it would cover something: on the right edge, the lyrics or queue beside the cover. It returns as soon as they go. Needs Kiosk Satellite 2026.12.16; older releases behave as before.
+
 ## 0.8.0
 
 - **Added** **Popups and dialogs** under **Hide the bar on**, on by default: the bar hides while a native dashboard popup or more info dialog is open, and returns when it closes. Needs Kiosk Satellite 2026.12.8.

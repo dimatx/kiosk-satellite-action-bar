@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ks-action-bar",
   "name": "Action bar",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "apiVersion": 1,
   "minAppVersion": "2026.10.25",
   "minAndroidSdk": 26,
@@ -245,7 +245,7 @@
       "title": "Now Playing",
       "default": false,
       "group": "Hide the bar on",
-      "description": "Hide the bar while Now Playing is open. Needs Kiosk Satellite 2026.11.14."
+      "description": "Off: the bar still steps aside while it would cover Now Playing's controls or lyrics."
     },
     {
       "key": "hideOverlayPages",
