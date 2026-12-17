@@ -71,8 +71,9 @@ public final class NativeViewTest {
                     root.setCollapsed(true);
                     measure(root, theme.px(480), theme.px(480));
                     ViewGroup tab = (ViewGroup) root.getChildAt(edge.equals("Left") || edge.equals("Top") ? 0 : 1);
-                    check(tab.getMeasuredWidth() == theme.px(48) && tab.getMeasuredHeight() == theme.px(48),
-                        "compact 48 dp tab at " + edge + " " + scale);
+                    int along = config.vertical ? tab.getMeasuredHeight() : tab.getMeasuredWidth();
+                    int deep = config.vertical ? tab.getMeasuredWidth() : tab.getMeasuredHeight();
+                    check(along == theme.px(72) && deep == theme.px(48), "compact 48 x 72 dp tab at " + edge + " " + scale);
                     check(tab.getChildCount() == 1 && tab.isClickable(), "one icon and a tappable tab");
                 }
             }

@@ -1242,9 +1242,11 @@ final class ActionViews {
             GradientDrawable shape = surface(theme, config.opacity);
             shape.setCornerRadii(radii);
             setBackground(pressable(theme, shape, radii));
-            int touch = theme.px(MIN_TOUCH_DP);
-            setMinimumWidth(touch);
-            setMinimumHeight(touch);
+            // 1.5x longer along the edge than deep, so it is easier to find by feel.
+            int depth = theme.px(MIN_TOUCH_DP);
+            int length = theme.px(MIN_TOUCH_DP * 3 / 2);
+            setMinimumWidth(config.vertical ? depth : length);
+            setMinimumHeight(config.vertical ? length : depth);
             setIcon(chevron, theme, chevron(config), theme.color("onSurfaceVariant"));
             int icon = theme.px(22);
             chevron.setLayoutParams(new LinearLayout.LayoutParams(icon, icon));

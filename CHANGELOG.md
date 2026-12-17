@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.5
+
+- **Changed** The collapsed tab is 1.5 times longer along the bar's edge (48 × 72 dp), so it is easier to hit.
+
 ## 0.9.4
 
 - **Changed** The collapsed bar shows only a chevron in a compact 48 dp square tap target.
