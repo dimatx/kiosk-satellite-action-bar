@@ -70,8 +70,10 @@ public final class NativeViewTest {
                     root.setOpenMenu(-1);
                     root.setCollapsed(true);
                     measure(root, theme.px(480), theme.px(480));
-                    View tab = root.getChildAt(edge.equals("Left") || edge.equals("Top") ? 0 : 1);
-                    check(tab.getMeasuredWidth() >= theme.px(48) && tab.getMeasuredHeight() >= theme.px(48), "48 dp tab");
+                    ViewGroup tab = (ViewGroup) root.getChildAt(edge.equals("Left") || edge.equals("Top") ? 0 : 1);
+                    check(tab.getMeasuredWidth() == theme.px(48) && tab.getMeasuredHeight() == theme.px(48),
+                        "compact 48 dp tab at " + edge + " " + scale);
+                    check(tab.getChildCount() == 1 && tab.isClickable(), "one icon and a tappable tab");
                 }
             }
         }

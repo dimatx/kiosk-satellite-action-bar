@@ -17,7 +17,7 @@ A call is sent once and never retried, since a timed-out call may still have arr
 
 ## Hiding the bar
 
-Swipe the bar toward its edge to hide it behind a small tab. Swipe or tap the tab to bring it back. The dashboard keeps clear of the tab only.
+Swipe the bar toward its edge to hide it behind a small chevron tab. Swipe or tap the tab to bring it back. The dashboard keeps clear of the tab only.
 
 Map **Show action bar**, **Hide action bar** and **Toggle action bar** to a gesture or the kiosk drawer under the plugin's **Actions**.
 

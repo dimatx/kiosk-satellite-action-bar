@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.4
+
+- **Changed** The collapsed bar shows only a chevron in a compact 48 dp square tap target.
+
 ## 0.9.3
 
 - **Changed** README rewritten for clarity.

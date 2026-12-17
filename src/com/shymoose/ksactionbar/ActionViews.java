@@ -1218,23 +1218,17 @@ final class ActionViews {
             gate.check();
         }
     }
-    /** The hidden bar: a small tab against the edge with a lightning bolt and a chevron. */
+    /** The hidden bar: a small chevron tab against the edge. */
     static final class Tab extends LinearLayout {
         private final ActionConfig config;
-        private final ImageView badge;
         private final ImageView chevron;
-        private KsTheme theme;
 
         Tab(Context context, KsTheme theme, ActionConfig config, View.OnClickListener open) {
             super(context);
             this.config = config;
-            this.theme = theme;
-            setOrientation(config.vertical ? VERTICAL : HORIZONTAL);
             setGravity(Gravity.CENTER);
             setContentDescription("Open action bar");
-            badge = new ImageView(context);
             chevron = new ImageView(context);
-            addView(badge);
             addView(chevron);
             setOnClickListener(view -> {
                 view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
@@ -1243,31 +1237,17 @@ final class ActionViews {
             restyle(theme);
         }
 
-        void restyle(KsTheme next) {
-            theme = next;
-            float s = config.scale;
+        void restyle(KsTheme theme) {
             float[] radii = edgeRadii(config, theme.px(theme.radiusCard()));
             GradientDrawable shape = surface(theme, config.opacity);
             shape.setCornerRadii(radii);
             setBackground(pressable(theme, shape, radii));
-            int length = theme.px(96 * s);
-            int depth = theme.px(Math.max(MIN_TOUCH_DP, 40 * s));
-            if (config.vertical) {
-                setMinimumWidth(depth);
-                setMinimumHeight(length);
-                setPadding(theme.px(6 * s), theme.px(16 * s), theme.px(6 * s), theme.px(16 * s));
-            } else {
-                setMinimumWidth(length);
-                setMinimumHeight(depth);
-                setPadding(theme.px(16 * s), theme.px(6 * s), theme.px(16 * s), theme.px(6 * s));
-            }
-            setIcon(badge, theme, "mdi:lightning-bolt", theme.color("onSurface"));
-            LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(theme.px(20 * s), theme.px(20 * s));
-            if (config.vertical) gap.bottomMargin = theme.px(8 * s);
-            else gap.rightMargin = theme.px(8 * s);
-            badge.setLayoutParams(gap);
+            int touch = theme.px(MIN_TOUCH_DP);
+            setMinimumWidth(touch);
+            setMinimumHeight(touch);
             setIcon(chevron, theme, chevron(config), theme.color("onSurfaceVariant"));
-            chevron.setLayoutParams(new LinearLayout.LayoutParams(theme.px(22 * s), theme.px(22 * s)));
+            int icon = theme.px(22);
+            chevron.setLayoutParams(new LinearLayout.LayoutParams(icon, icon));
         }
     }
 }
