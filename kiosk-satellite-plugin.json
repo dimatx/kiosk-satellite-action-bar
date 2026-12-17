@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ks-action-bar",
   "name": "Action bar",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "apiVersion": 1,
   "minAppVersion": "2026.10.25",
   "minAndroidSdk": 26,

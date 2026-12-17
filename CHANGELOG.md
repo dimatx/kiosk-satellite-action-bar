@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2
+
+- **Changed** Redrawn plugin icon.
+
 ## 0.9.1
 
 - **Changed** Docs and copy cleanup for consistency.
