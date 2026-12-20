@@ -82,12 +82,10 @@ Private by design: Action bar talks only to your Home Assistant through Kiosk Sa
 
 ## Development
 
-```sh
-python3 tools/test.py    # tests; needs a JDK, Python 3, Android SDK (ANDROID_HOME)
-python3 tools/build.py   # ZIP in dist/
-```
-
-Release by tagging `vX.Y.Z` on GitHub; CI builds the assets ([docs/releasing.md](docs/releasing.md)). See [CHANGELOG.md](CHANGELOG.md) and [Issues](https://github.com/dimatx/kiosk-satellite-action-bar/issues).
+- **Test:** `python3 tools/test.py` (needs a JDK, Python 3 and the Android SDK via `ANDROID_HOME`)
+- **Build:** `python3 tools/build.py` (writes a ZIP to `dist/`)
+- **Release:** publish a `vX.Y.Z` release and the **Release** workflow attaches the assets. Never upload them by hand ([docs/releasing.md](docs/releasing.md)).
+- **More:** [changelog](CHANGELOG.md) and [Issues](https://github.com/dimatx/kiosk-satellite-action-bar/issues).
 
 ## More Kiosk Satellite plugins
 
