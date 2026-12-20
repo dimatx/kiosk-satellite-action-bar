@@ -98,6 +98,7 @@ Release by tagging `vX.Y.Z` on GitHub; CI builds the assets ([docs/releasing.md]
 - [Leak card](https://github.com/dimatx/ks-leak-card) — leak and battery status at a glance
 - [Vehicle card](https://github.com/dimatx/kiosk-satellite-vehicle-card) — battery, charging and controls for your car
 - [Battery card](https://github.com/dimatx/kiosk-satellite-battery-card) — low and critical batteries at a glance
+- [Days until card](https://github.com/dimatx/ks-days-until-card) — countdown to your next event
 
 ## Credits
 
